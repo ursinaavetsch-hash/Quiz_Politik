@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz – Gesetzgebung in der Schweiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f5fb;
+      color: #222;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      max-width: 700px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h1 span {
+      font-size: 1.9rem;
+    }
+    .subtitle {
+      margin-bottom: 1rem;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.75rem;
+    }
+    .q-index {
+      font-weight: 600;
+      color: #2563eb;
+      font-size: 0.95rem;
+    }
+    .progress {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .question-text {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    button.answer {
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      padding: 0.6rem 0.9rem;
+      background: #f9fafb;
+      text-align: left;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    button.answer span.option-label {
+      font-weight: 600;
+      color: #6b7280;
+      min-width: 1.2rem;
+    }
+    button.answer:hover {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    button.answer.correct {
+      background: #ecfdf3;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+    button.answer.incorrect {
+      background: #fef2f2;
+      border-color: #f97373;
+      color: #7f1d1d;
+    }
+    button.answer.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+    .feedback {
+      min-height: 1.2rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+    }
+    .feedback.ok {
+      color: #15803d;
+    }
+    .feedback.bad {
+      color: #b91c1c;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    .score {
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+    button.primary {
+      border-radius: 999px;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      background: #2563eb;
+      color: white;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    button.primary:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+      cursor: default;
+    }
+    button.secondary {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.45rem 0.9rem;
+      background: #ffffff;
+      color: #4b5563;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .open-answer {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+    }
+    .helper {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    .results-title {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .results-text {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 1rem;
+    }
+    ul.results-list {
+      font-size: 0.9rem;
+      color: #374151;
+      margin: 0 0 1rem 1.1rem;
+    }
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.1rem 1rem;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1><span>📱</span> Quiz – Gesetzgebung in der Schweiz</h1>
+      <div class="subtitle">
+        Lehrkraft-gesteuert: Du kannst die Fragen laut vorlesen und steuern, wann zur nächsten Frage gewechselt wird.
+        Lernende lösen auf dem eigenen Handy.
+      </div>
+      <div id="quiz-view">
+        <!-- Quiz wird per JavaScript eingefügt -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Welche Gewalt macht Gesetze?",
+        type: "mc",
+        options: [
+          "Exekutive",
+          "Judikative",
+          "Legislative",
+          "Polizei"
+        ],
+        correctIndex: 2
+      },
+      {
+        text: "Wie viele Kammern hat das Schweizer Parlament?",
+        type: "mc",
+        options: [
+          "Eine",
+          "Zwei",
+          "Drei",
+          "Vier"
+        ],
+        correctIndex: 1
+      },
+      {
+        text: "Wer vertritt die Bevölkerung auf nationaler Ebene?",
+        type: "mc",
+        options: [
+          "Ständerat",
+          "Nationalrat",
+          "Bundesrat",
+          "Bundesgericht"
+        ],
+        correctIndex: 1
+      },
+      {
+        text: "Wer vertritt die Kantone auf nationaler Ebene?",
+        type: "mc",
+        options: [
+          "Nationalrat",
+          "Bundesrat",
+          "Ständerat",
+          "Gemeinderat"
+        ],
+        correctIndex: 2
+      },
+      {
+        text: "Wie heisst der Prozess, bei dem Verbände, Kantone und Interessenorganisationen Stellung nehmen können?",
+        type: "mc",
+        options: [
+          "Referendum",
+          "Initiative",
+          "Vernehmlassung",
+          "Abstimmung"
+        ],
+        correctIndex: 2
+      },
+      {
+        text: "Was kann ein Referendum bewirken?",
+        type: "mc",
+        options: [
+          "Es schreibt ein neues Gesetz.",
+          "Es stoppt oder ändert ein beschlossenes Gesetz.",
+          "Es wählt den Bundesrat.",
+          "Es schafft die Verfassung ab."
+        ],
+        correctIndex: 1
+      },
+      {
+        text: "In welchem Schritt kann das Volk über ein Gesetz abstimmen?",
+        type: "mc",
+        options: [
+          "Beim Entwurf",
+          "In der Vernehmlassung",
+          "In der parlamentarischen Beratung",
+          "Nach dem Referendum, bei der Volksabstimmung"
+        ],
+        correctIndex: 3
+      },
+      {
+        text: "Was bedeutet BVG?",
+        type: "mc",
+        options: [
+          "Berufliche Vorsorge (2. Säule)",
+          "Bundesverkehrsgesetz",
+          "Berufsverbands-Gesetz",
+          "Bürger-Volks-Gesetz"
+        ],
+        correctIndex: 0
+      },
+      {
+        text: "Warum wird die BVG-Reform diskutiert?",
+        type: "mc",
+        options: [
+          "Weil die Mehrwertsteuer sinkt.",
+          "Weil die Menschen älter werden und viele Teilzeit arbeiten.",
+          "Weil es neue Kantone gibt.",
+          "Weil die AHV abgeschafft wird."
+        ],
+        correctIndex: 1
+      },
+      {
+        text: "Offene Frage: Für welche Personengruppen könnte die BVG-Reform besonders Vorteile bringen? (z. B. Pflege, Teilzeit)",
+        type: "open"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+
+    const quizView = document.getElementById("quiz-view");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      answeredCurrent = false;
+
+      const total = questions.length;
+      const indexDisplay = currentIndex + 1;
+
+      quizView.innerHTML = `
+        <div class="question-header">
+          <div class="q-index">Frage ${indexDisplay} von ${total}</div>
+          <div class="progress pill">Punkte: <span id="score-val">${score}</span></div>
+        </div>
+        <div class="question-text">${q.text}</div>
+        <div id="answers" class="answers"></div>
+        <div id="feedback" class="feedback"></div>
+        <div class="controls">
+          <button class="secondary" id="repeat"><span>🔁</span><span>Noch einmal vorlesen</span></button>
+          <button class="primary" id="next" disabled><span>Nächste Frage</span> ➜</button>
+        </div>
+      `;
+
+      const answersDiv = document.getElementById("answers");
+      const feedbackDiv = document.getElementById("feedback");
+      const nextBtn = document.getElementById("next");
+
+      if (q.type === "mc") {
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "answer";
+          btn.innerHTML = `<span class="option-label">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const buttons = document.querySelectorAll("button.answer");
+            buttons.forEach(b => {
+              b.classList.add("disabled");
+            });
+            if (i === q.correctIndex) {
+              btn.classList.add("correct");
+              feedbackDiv.textContent = "✅ Richtig!";
+              feedbackDiv.className = "feedback ok";
+              score += 1;
+              document.getElementById("score-val").textContent = score;
+            } else {
+              btn.classList.add("incorrect");
+              feedbackDiv.textContent = "❌ Nicht ganz. Die richtige Antwort wird hervorgehoben.";
+              feedbackDiv.className = "feedback bad";
+              // Mark correct answer
+              buttons[q.correctIndex].classList.add("correct");
+            }
+            nextBtn.disabled = false;
+          });
+          answersDiv.appendChild(btn);
+        });
+      } else if (q.type === "open") {
+        answersDiv.innerHTML = `
+          <input id="open-input" class="open-answer" placeholder="Stichworte genügen (z. B. Pflege, Teilzeit, tiefe Löhne)">
+          <div class="helper">💡 Diese Frage hat keine automatische Auswertung. Die Lehrperson kann Beispiele sammeln.</div>
+        `;
+        feedbackDiv.textContent = "Schreibe 1–3 Stichworte. Dann klickt die Lehrperson auf „Nächste Frage“.";
+        feedbackDiv.className = "feedback";
+        nextBtn.disabled = false;
+      }
+
+      document.getElementById("repeat").addEventListener("click", () => {
+        // die Lehrperson kann hier die Frage nochmals laut vorlesen
+        feedbackDiv.textContent = "🔁 Die Lehrperson liest die Frage noch einmal vor.";
+        feedbackDiv.className = "feedback";
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          renderResults();
+        }
+      });
+    }
+
+    function renderResults() {
+      const totalClosed = questions.filter(q => q.type === "mc").length;
+      quizView.innerHTML = `
+        <div class="results-title">Ergebnis 🎉</div>
+        <div class="results-text">
+          Du hast <strong>${score}</strong> von <strong>${totalClosed}</strong> Punkten bei den Multiple-Choice-Fragen erreicht.
+        </div>
+        <ul class="results-list">
+          <li>Besprecht im Plenum: Welche Fragen waren einfach? Welche schwierig?</li>
+          <li>Schaut nochmals die Fragen zu Legislative, Referendum und BVG an.</li>
+          <li>Überlegt: Wo betrifft euch das Thema persönlich (Beruf, Rente, Abstimmungen)?</li>
+        </ul>
+        <button class="primary" id="restart">🔄 Quiz noch einmal starten</button>
+      `;
+
+      document.getElementById("restart").addEventListener("click", () => {
+        currentIndex = 0;
+        score = 0;
+        renderQuestion();
+      });
+    }
+
+    // Start
+    renderQuestion();
+  </script>
+</body>
+</html>
